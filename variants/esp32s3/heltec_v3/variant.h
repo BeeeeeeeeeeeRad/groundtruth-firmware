@@ -20,6 +20,14 @@
 #define ADC_ATTENUATION ADC_ATTEN_DB_2_5 // lower dB for high resistance voltage divider
 #define ADC_MULTIPLIER 4.9 * 1.045
 
+// GPIO2 was tried first but conflicts with the legacy rtc_gpio_isolate() call in
+// main-esp32.cpp's cpuDeepSleep() (pre-existing, not board-specific to us) - a floating pin
+// claimed by both isolate() and the ext1 wake config re-triggers spurious wakes almost
+// immediately after sleep entry. GPIO15 was tried next but isn't actually broken out on this
+// board's header (HTIT-WB32LAF) - confirmed against the physical silkscreen.
+#define RAIN_GAUGE_WAKE_PIN 6   // reed switch to GND, uses internal pull-up
+#define SOIL_MOISTURE_ADC_PIN 4 // ADC1-capable pin (GPIO 1-10 on ESP32-S3)
+
 #define USE_SX1262
 
 #define LORA_DIO0 -1 // a No connect on the SX1262 module
