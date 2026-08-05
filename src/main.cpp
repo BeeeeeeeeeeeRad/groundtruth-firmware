@@ -47,6 +47,7 @@
 #include "mesh/generated/meshtastic/config.pb.h"
 #include "meshUtils.h"
 #include "modules/Modules.h"
+#include "modules/Telemetry/Sensor/GroundTruthSoilRainSensor.h"
 #ifdef MESHTASTIC_HEAP_WATERMARK_CHECK
 #include "memGet.h"
 #endif
@@ -475,6 +476,20 @@ void setup()
 #endif
 
     initDeepSleep();
+
+#if defined(ARCH_ESP32) && defined(RAIN_GAUGE_WAKE_PIN)
+    // Fast path: if we woke only because the rain gauge tipped, this isn't a real boot.
+    // Count it in RTC memory (survives deep sleep) and go straight back to sleep without
+    // touching radio/mesh/display init - a tip costs milliseconds, not a full boot.
+    if (wakeCause == ESP_SLEEP_WAKEUP_EXT1) {
+        uint64_t wakePins = esp_sleep_get_ext1_wakeup_status();
+        if (wakePins & (1ULL << RAIN_GAUGE_WAKE_PIN)) {
+            groundtruthPendingRainTips++;
+            cpuDeepSleep(GROUNDTRUTH_RAIN_WAKE_CATCHUP_MS);
+            // cpuDeepSleep() never returns - the chip resets here.
+        }
+    }
+#endif
 
 #if defined(MODEM_POWER_EN)
     pinMode(MODEM_POWER_EN, OUTPUT);
