@@ -25,4 +25,15 @@
 // Defined RTC_DATA_ATTR in GroundTruthSoilRainSensor.cpp so it survives deep sleep.
 extern uint16_t groundtruthPendingRainTips;
 
+#include "../mesh/generated/meshtastic/telemetry.pb.h"
+#include "TelemetrySensor.h"
+
+class GroundTruthSoilRainSensor : public TelemetrySensor
+{
+  public:
+    GroundTruthSoilRainSensor();
+    virtual bool getMetrics(meshtastic_Telemetry *measurement) override;
+    virtual bool initDevice(TwoWire *bus, ScanI2C::FoundDevice *dev) override;
+};
+
 #endif

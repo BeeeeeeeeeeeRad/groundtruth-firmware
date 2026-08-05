@@ -28,6 +28,7 @@
 #include "Sensor/CGRadSensSensor.h"
 #include "Sensor/RCWL9620Sensor.h"
 #include "Sensor/nullSensor.h"
+#include "Sensor/GroundTruthSoilRainSensor.h"
 
 namespace graphics
 {
@@ -171,6 +172,9 @@ void EnvironmentTelemetryModule::i2cScanFinished(ScanI2C *i2cScanner)
     addSensor<SPA06Sensor>(i2cScanner, ScanI2C::DeviceType::SPA06);
 #endif
 #endif
+
+    // GroundTruth: not a real I2C device (soil ADC + rain gauge GPIO)
+    addSensor<GroundTruthSoilRainSensor>(i2cScanner, ScanI2C::DeviceType::NONE);
 #endif
 
 #if !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR_EXTERNAL
