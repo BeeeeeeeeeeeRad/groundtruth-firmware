@@ -702,6 +702,11 @@ bool EnvironmentTelemetryModule::sendTelemetry(NodeNum dest, bool phoneOnly)
                                     1000U);
                         service->sendClientNotification(notification);
                     }
+
+                    UIFrameEvent e;
+                    requestFocus();
+                    e.action = UIFrameEvent::Action::REGENERATE_FRAMESET;
+                    notifyObservers(&e);
                 }
             }
         }

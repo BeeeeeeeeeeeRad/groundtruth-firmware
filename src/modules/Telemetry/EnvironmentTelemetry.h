@@ -20,7 +20,8 @@
 class EnvironmentTelemetryModule : private concurrency::OSThread,
                                    public ScanI2CConsumer,
                                    public BaseTelemetryModule,
-                                   public ProtobufModule<meshtastic_Telemetry>
+                                   public ProtobufModule<meshtastic_Telemetry>,
+                                   public Observable<const UIFrameEvent *>
 {
     CallbackObserver<EnvironmentTelemetryModule, const meshtastic::Status *> nodeStatusObserver =
         CallbackObserver<EnvironmentTelemetryModule, const meshtastic::Status *>(this,
@@ -36,6 +37,7 @@ class EnvironmentTelemetryModule : private concurrency::OSThread,
         setIntervalFromNow(10 * 1000);
     }
     virtual bool wantUIFrame() override;
+    virtual Observable<const UIFrameEvent *> *getUIFrameObservable() override { return this; }
 #if !HAS_SCREEN
     void drawFrame(OLEDDisplay *display, OLEDDisplayUiState *state, int16_t x, int16_t y);
 #else
