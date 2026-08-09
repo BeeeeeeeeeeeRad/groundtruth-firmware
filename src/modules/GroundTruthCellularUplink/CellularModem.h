@@ -1,4 +1,7 @@
 #pragma once
+// Only built for the T-SIM7000G gateway board - other boards don't have this modem wired up.
+#if defined(T_SIM7000G_LORA)
+
 #include <cstddef>
 #include <cstdint>
 
@@ -27,3 +30,5 @@ class CellularModem
   private:
     bool connected = false;
 };
+
+#endif

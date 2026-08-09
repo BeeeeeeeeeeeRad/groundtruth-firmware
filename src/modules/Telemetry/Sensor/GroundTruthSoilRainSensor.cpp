@@ -1,5 +1,5 @@
 #include "configuration.h"
-#if !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
+#if !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR && defined(SOIL_MOISTURE_ADC_PIN) && defined(RAIN_GAUGE_WAKE_PIN)
 
 #include "GroundTruthSoilRainSensor.h"
 #include "../mesh/generated/meshtastic/telemetry.pb.h"

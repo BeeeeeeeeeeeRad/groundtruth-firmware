@@ -174,7 +174,9 @@ void EnvironmentTelemetryModule::i2cScanFinished(ScanI2C *i2cScanner)
 #endif
 
     // GroundTruth: not a real I2C device (soil ADC + rain gauge GPIO)
+#if defined(SOIL_MOISTURE_ADC_PIN) && defined(RAIN_GAUGE_WAKE_PIN)
     addSensor<GroundTruthSoilRainSensor>(i2cScanner, ScanI2C::DeviceType::NONE);
+#endif
 #endif
 
 #if !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR_EXTERNAL

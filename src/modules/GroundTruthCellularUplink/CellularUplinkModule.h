@@ -1,5 +1,8 @@
 #pragma once
 #include "configuration.h"
+// Only built for the T-SIM7000G gateway board - other boards don't have this modem wired up.
+#if defined(T_SIM7000G_LORA)
+
 #include "mesh/MeshModule.h"
 #include "concurrency/OSThread.h"
 #include "CellularModem.h"
@@ -53,3 +56,5 @@ class CellularUplinkModule : public MeshModule, private concurrency::OSThread
 };
 
 extern CellularUplinkModule *cellularUplinkModule;
+
+#endif

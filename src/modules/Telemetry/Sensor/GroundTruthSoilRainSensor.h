@@ -1,6 +1,8 @@
 #pragma once
 #include "configuration.h"
-#if !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
+// Only built for boards that wire up the probe/gauge pins (currently heltec_v3) - other
+// boards don't define these and would fail to compile the pin references below.
+#if !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR && defined(SOIL_MOISTURE_ADC_PIN) && defined(RAIN_GAUGE_WAKE_PIN)
 
 #include <cstdint>
 

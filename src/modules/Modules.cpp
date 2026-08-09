@@ -282,7 +282,9 @@ void setupModules()
 #if defined(HAS_HARDWARE_WATCHDOG)
     watchdogThread = new WatchdogThread();
 #endif
+#if defined(T_SIM7000G_LORA)
     cellularUplinkModule = new CellularUplinkModule();
+#endif
     // NOTE! This module must be added LAST because it likes to check for replies from other modules and avoid sending extra
     // acks
     routingModule = new RoutingModule();

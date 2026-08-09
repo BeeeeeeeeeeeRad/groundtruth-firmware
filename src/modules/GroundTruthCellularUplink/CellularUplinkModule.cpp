@@ -1,3 +1,6 @@
+#include "configuration.h"
+#if defined(T_SIM7000G_LORA)
+
 #include "CellularUplinkModule.h"
 #include "mesh/generated/meshtastic/telemetry.pb.h"
 #include "gps/RTC.h"
@@ -155,3 +158,5 @@ int32_t CellularUplinkModule::runOnce()
 
     return GROUNDTRUTH_UPLOAD_INTERVAL_MS;
 }
+
+#endif

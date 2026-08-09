@@ -1,5 +1,6 @@
 #include "CellularModem.h"
 #include "configuration.h"
+#if defined(T_SIM7000G_LORA)
 
 #define TINY_GSM_MODEM_SIM7000
 #include <TinyGsmClient.h>
@@ -139,3 +140,5 @@ void CellularModem::powerOff()
     }
     modem.poweroff();
 }
+
+#endif
