@@ -28,6 +28,7 @@
 #include "Sensor/CGRadSensSensor.h"
 #include "Sensor/RCWL9620Sensor.h"
 #include "Sensor/nullSensor.h"
+#include "Sensor/GroundTruthSoilRainSensor.h"
 
 namespace graphics
 {
@@ -171,6 +172,9 @@ void EnvironmentTelemetryModule::i2cScanFinished(ScanI2C *i2cScanner)
     addSensor<SPA06Sensor>(i2cScanner, ScanI2C::DeviceType::SPA06);
 #endif
 #endif
+
+    // GroundTruth: not a real I2C device (soil ADC + rain gauge GPIO)
+    addSensor<GroundTruthSoilRainSensor>(i2cScanner, ScanI2C::DeviceType::NONE);
 #endif
 
 #if !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR_EXTERNAL
@@ -403,7 +407,8 @@ void EnvironmentTelemetryModule::drawFrame(OLEDDisplay *display, OLEDDisplayUiSt
 
     // Check if any telemetry field has valid data
     bool hasAny = m.has_temperature || m.has_relative_humidity || m.barometric_pressure != 0 || m.iaq != 0 || m.voltage != 0 ||
-                  m.current != 0 || m.lux != 0 || m.white_lux != 0 || m.weight != 0 || m.distance != 0 || m.radiation != 0;
+                  m.current != 0 || m.lux != 0 || m.white_lux != 0 || m.weight != 0 || m.distance != 0 || m.radiation != 0 ||
+                  m.has_soil_moisture || m.rainfall_1h != 0 || m.rainfall_24h != 0;
 
     if (!hasAny) {
         display->drawString(x, currentY, "No Telemetry");
@@ -490,6 +495,10 @@ void EnvironmentTelemetryModule::drawFrame(OLEDDisplay *display, OLEDDisplayUiSt
         entries.push_back("Level: " + String(m.distance, 0) + "mm");
     if (m.radiation != 0)
         entries.push_back("Rad: " + String(m.radiation, 2) + " µR/h");
+    if (m.has_soil_moisture)
+        entries.push_back("Soil: " + String(m.soil_moisture) + "%");
+    if (m.rainfall_1h != 0)
+        entries.push_back("Rain1h: " + String(m.rainfall_1h, 1) + "mm");
 
     // === Show first available metric on top-right of first line ===
     if (!entries.empty()) {
@@ -693,6 +702,11 @@ bool EnvironmentTelemetryModule::sendTelemetry(NodeNum dest, bool phoneOnly)
                                     1000U);
                         service->sendClientNotification(notification);
                     }
+
+                    UIFrameEvent e;
+                    requestFocus();
+                    e.action = UIFrameEvent::Action::REGENERATE_FRAMESET;
+                    notifyObservers(&e);
                 }
             }
         }

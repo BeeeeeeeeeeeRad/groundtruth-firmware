@@ -359,6 +359,10 @@ void cpuDeepSleep(uint32_t msecToWake)
 #ifdef ALT_BUTTON_WAKE
     gpioMask |= (1ULL << BUTTON_PIN_ALT);
 #endif
+#ifdef RAIN_GAUGE_WAKE_PIN
+    gpioMask |= (1ULL << RAIN_GAUGE_WAKE_PIN);
+    gpio_pullup_en((gpio_num_t)RAIN_GAUGE_WAKE_PIN); // avoid a floating pin causing false wakes
+#endif
 #ifdef BUTTON_NEED_PULLUP
     gpio_pullup_en((gpio_num_t)BUTTON_PIN);
 #endif

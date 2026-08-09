@@ -47,6 +47,7 @@
 #include "mesh/generated/meshtastic/config.pb.h"
 #include "meshUtils.h"
 #include "modules/Modules.h"
+#include "modules/Telemetry/Sensor/GroundTruthSoilRainSensor.h"
 #ifdef MESHTASTIC_HEAP_WATERMARK_CHECK
 #include "memGet.h"
 #endif
@@ -475,6 +476,29 @@ void setup()
 #endif
 
     initDeepSleep();
+
+#if defined(ARCH_ESP32) && defined(RAIN_GAUGE_WAKE_PIN)
+    // Fast path: if we woke only because the rain gauge tipped, this isn't a real boot.
+    // Count it in RTC memory (survives deep sleep) and go straight back to sleep without
+    // touching radio/mesh/display init - a tip costs milliseconds, not a full boot.
+    if (wakeCause == ESP_SLEEP_WAKEUP_EXT1) {
+        uint64_t wakePins = esp_sleep_get_ext1_wakeup_status();
+        // Diagnostic: log the raw bitmask on every EXT1 wake, matched or not. Kept permanently
+        // (not just for one-off debugging) since it's cheap and useful if wake behavior ever
+        // needs re-diagnosing in the field - a held/bouncing gauge contact looks very different
+        // in this log (many rapid reboots) than a genuine clean tap (exactly one).
+        // %llx doesn't render correctly on this toolchain's minimal printf (newlib-nano) - cast
+        // down to 32 bits, safe here since RAIN_GAUGE_WAKE_PIN/BUTTON_PIN are both well under 32.
+        LOG_INFO("GroundTruth: EXT1 wake, wakePins=0x%lx, RAIN_GAUGE_WAKE_PIN=%d (bit 0x%lx), match=%d",
+                 (unsigned long)wakePins, RAIN_GAUGE_WAKE_PIN, (unsigned long)(1ULL << RAIN_GAUGE_WAKE_PIN),
+                 (wakePins & (1ULL << RAIN_GAUGE_WAKE_PIN)) != 0);
+        if (wakePins & (1ULL << RAIN_GAUGE_WAKE_PIN)) {
+            groundtruthPendingRainTips++;
+            cpuDeepSleep(GROUNDTRUTH_RAIN_WAKE_CATCHUP_MS);
+            // cpuDeepSleep() never returns - the chip resets here.
+        }
+    }
+#endif
 
 #if defined(MODEM_POWER_EN)
     pinMode(MODEM_POWER_EN, OUTPUT);
